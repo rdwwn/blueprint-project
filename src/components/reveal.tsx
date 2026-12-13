@@ -2,6 +2,7 @@
 
 import { motion, type Variants } from "motion/react";
 import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
 
 const ease = [0.21, 0.47, 0.32, 0.98] as const;
 
@@ -26,6 +27,19 @@ export function Reveal({
       {children}
     </motion.div>
   );
+}
+
+/** Reveals a block as it scrolls into view. This is CSS scroll-driven
+ *  (see `.reveal-up`), not JS: the markup is always visible if scripting or
+ *  the animation engine is unavailable, and reduced motion is respected. */
+export function ScrollReveal({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  return <div className={cn("reveal-up", className)}>{children}</div>;
 }
 
 const staggerContainer: Variants = {

@@ -55,12 +55,10 @@ export function TopSearches({ className }: { className?: string }) {
           <Link
             key={s.label}
             href={s.href}
-            className="group relative flex min-h-[84px] flex-col justify-between overflow-hidden rounded-2xl border border-border/90 bg-card/85 p-3.5 text-left transition hover:-translate-y-0.5 hover:border-primary/45 hover:bg-card hover:shadow-[0_14px_30px_-18px_rgba(30,88,214,0.45)]"
+            className="group relative flex min-h-[84px] flex-col justify-between overflow-hidden rounded-xl border border-border bg-card p-3.5 text-left transition hover:border-primary/40"
           >
             <span className="flex items-start justify-between gap-2">
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-primary/8 text-primary transition group-hover:bg-primary/12">
-                <s.icon className="h-4 w-4" />
-              </span>
+              <s.icon className="h-4 w-4 text-primary" strokeWidth={1.5} />
               <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground/50 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary" />
             </span>
             <span className="mt-3 min-w-0">

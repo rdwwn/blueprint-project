@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, BookOpen, Calendar, Clock, Tag } from "lucide-react";
+import { ArrowUpRight, Calendar, Clock, Tag } from "lucide-react";
 import { ScrollProgress } from "@/components/scroll-progress";
 import { AnimatedNav } from "@/components/animated-nav";
+import { SheetHeader } from "@/components/sheet-header";
 import { Footer } from "@/components/footer";
 import { cn } from "@/lib/utils";
 
@@ -140,22 +141,13 @@ export default function BlogPage() {
     <>
       <ScrollProgress />
       <AnimatedNav />
-      <main className="flex-1 pt-4">
-        {/* Hero */}
-        <section className="relative overflow-hidden border-b border-border bg-card/40">
-          <div aria-hidden className="blueprint-grid absolute inset-0 opacity-[0.08]" />
-          <div className="relative mx-auto max-w-[90rem] px-6 py-16 lg:px-12">
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <BookOpen className="h-4 w-4 text-accent" />
-              <span>Insights & Guides</span>
-            </div>
-            <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">
-              The Blueprint Blog
-            </h1>
-            <p className="mt-3 max-w-2xl text-lg text-muted-foreground">
-              Honest, practical writing on college admissions, summer planning, and building a high school career you&apos;re proud of.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-2">
+      <main className="flex-1">
+        <SheetHeader
+          sheet="SHEET 03 · JOURNAL"
+          title="The Blueprint Blog"
+          deck="Honest, practical writing on college admissions, summer planning, and building a high school career you're proud of."
+        >
+            <div className="flex flex-wrap gap-2">
               {CATEGORIES.map((c) => {
                 const isActive = c === activeCategory;
                 return (
@@ -177,8 +169,7 @@ export default function BlogPage() {
                 );
               })}
             </div>
-          </div>
-        </section>
+        </SheetHeader>
 
         {/* Featured post */}
         <section className="mx-auto max-w-[90rem] px-6 py-12 lg:px-12">

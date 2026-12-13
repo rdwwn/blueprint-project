@@ -20,10 +20,13 @@ export function LegalPage({
       <AnimatedNav />
       <main className="flex-1 pt-28">
         <article className="mx-auto max-w-3xl px-6 pb-20">
-          <p className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
-            LEGAL
-          </p>
-          <h1 className="text-4xl font-semibold tracking-tight">{title}</h1>
+          <div className="flex items-center gap-3">
+            <span className="font-mono text-[10px] uppercase tracking-[0.26em] text-muted-foreground">
+              SHEET 09 · LEGAL
+            </span>
+            <span className="h-px flex-1 bg-[linear-gradient(90deg,rgba(0,28,46,0.14),rgba(0,28,46,0.02))]" />
+          </div>
+          <h1 className="mt-5 text-[2.3rem] font-semibold leading-[1.03] tracking-[-0.04em] sm:text-[2.9rem]">{title}</h1>
           {subtitle && (
             <p className="mt-3 text-lg text-muted-foreground">{subtitle}</p>
           )}

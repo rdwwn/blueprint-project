@@ -5,7 +5,6 @@ import Link from "next/link";
 import { TEMPLATES } from "@/data/templates";
 import {
   ArrowUpRight,
-  BookOpen,
   FileText,
   Lightbulb,
   Microscope,
@@ -18,6 +17,7 @@ import {
 } from "lucide-react";
 import { ScrollProgress } from "@/components/scroll-progress";
 import { AnimatedNav } from "@/components/animated-nav";
+import { SheetHeader } from "@/components/sheet-header";
 import { Footer } from "@/components/footer";
 import { cn } from "@/lib/utils";
 
@@ -127,21 +127,13 @@ export default function ResourcesPage() {
     <>
       <ScrollProgress />
       <AnimatedNav />
-      <main className="flex-1 pt-24">
-        <section className="relative overflow-hidden border-b border-border bg-card/40">
-          <div aria-hidden className="blueprint-grid absolute inset-0 opacity-[0.08]" />
-          <div className="relative mx-auto max-w-[90rem] px-6 py-16 lg:px-12">
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <BookOpen className="h-4 w-4 text-accent" />
-              <span>Resource Library</span>
-            </div>
-            <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">
-              Guides, templates, and tools
-            </h1>
-            <p className="mt-3 max-w-2xl text-lg text-muted-foreground">
-              Everything we&apos;ve learned from helping thousands of students navigate applications, interviews, and building a high school career.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-2">
+      <main className="flex-1">
+        <SheetHeader
+          sheet="SHEET 02 · LIBRARY"
+          title="Guides, templates, and tools"
+          deck="Everything we've learned from helping thousands of students navigate applications, interviews, and building a high school career."
+        >
+            <div className="flex flex-wrap gap-2">
               {CATEGORIES.map((c) => {
                 const isActive = c === activeCategory;
                 return (
@@ -163,8 +155,7 @@ export default function ResourcesPage() {
                 );
               })}
             </div>
-          </div>
-        </section>
+        </SheetHeader>
 
         <section className="mx-auto max-w-[90rem] px-6 py-12 lg:px-12">
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">

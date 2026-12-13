@@ -1,13 +1,13 @@
 import { cn } from "@/lib/utils";
 
 /**
- * Organic section divider used across the site. The fill color must match the
- * section this wave belongs to; the transparent area above the curve lets the
- * previous section show through for a seamless transition.
+ * Straight hairline divider drawn between stacked colour bands.
  *
- * The band is positioned flush against the section edge (translateY(-100%)
- * from the top, +100% from the bottom) so it never floats off the edge at
- * any breakpoint.
+ * Both variants render a 1px solid rule pinned exactly to the section edge
+ * (above it at the top, below it at the bottom), so the divider can never
+ * overlap or clip the content of the section it touches.
+ *
+ * `fill` should match the colour of the section this divider belongs to.
  */
 export function Wave({
   fill,
@@ -15,28 +15,15 @@ export function Wave({
   className,
 }: {
   fill: string;
-  /** Render the wave for the bottom of a section (curve points down). */
+  /** Pin the line to the bottom edge of the section instead of the top. */
   flip?: boolean;
   className?: string;
 }) {
   return (
     <div
       aria-hidden
-      className={cn(
-        "wave-band",
-        flip && "wave-band--flip",
-        className,
-      )}
-    >
-      <svg viewBox="0 0 1440 120" preserveAspectRatio="none">
-        {/* One big asymmetric crest, peak left of center, with a subtle
-            second rise near the right edge so it reads as drawn rather
-            than generated. */}
-        <path
-          d="M0,108 C280,108 460,12 780,12 C1010,12 1090,64 1210,64 C1300,64 1370,42 1440,44 L1440,120 L0,120 Z"
-          fill={fill}
-        />
-      </svg>
-    </div>
+      className={cn("wave-band", flip && "wave-band--flip", className)}
+      style={{ background: fill }}
+    />
   );
 }

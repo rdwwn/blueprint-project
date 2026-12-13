@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { motion, useMotionValue, useTransform } from "motion/react";
+import { useMemo, useState } from "react";
 import {
   ArrowUpRight,
   Bell,
@@ -15,7 +14,6 @@ import {
 } from "lucide-react";
 import { OPPORTUNITIES } from "@/data/opportunities";
 import { cn } from "@/lib/utils";
-import { Wave } from "@/components/wave";
 
 const FEATURED_NAMES = [
   "Google Computer Science Summer Institute (CSSI)",
@@ -117,8 +115,7 @@ function MiniCalendar() {
               )}
             >
               {day}
-              {hasDot && (
-                <span className="absolute bottom-0.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-accent" />
+              {hasDot && (                                <span className="absolute bottom-0.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-primary" />
               )}
             </div>
           );
@@ -159,7 +156,7 @@ function DashboardPreview() {
   ).filter(Boolean);
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-border bg-background shadow-[0_24px_60px_-24px_rgba(27,42,74,0.25)]">
+    <div className="overflow-hidden rounded-xl border border-border bg-card shadow-[0_36px_90px_-45px_rgba(4,6,18,0.65)]">
       {/* Window chrome */}
       <div className="flex items-center gap-3 border-b border-border bg-muted/60 px-4 py-2.5">
         <div className="flex gap-1.5">
@@ -250,9 +247,7 @@ function DashboardPreview() {
                       className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-3.5 py-2.5"
                     >
                       <div className="flex min-w-0 items-center gap-3">
-                        <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                          <Sparkles className="h-4 w-4" />
-                        </span>
+                        <Sparkles className="h-4 w-4 shrink-0 text-primary" strokeWidth={1.5} />
                         <div className="min-w-0">
                           <p className="truncate text-sm font-medium">{o.name}</p>
                           <p className="flex items-center gap-2 text-[11px] text-muted-foreground">
@@ -296,70 +291,30 @@ function DashboardPreview() {
 }
 
 export function Showcase() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const scrollYProgress = useMotionValue(0);
-  const gridY = useTransform(scrollYProgress, [0, 1], ["-10%", "10%"]);
-
-  useEffect(() => {
-    const update = () => {
-      const section = sectionRef.current;
-      if (!section) return;
-      const range = window.innerHeight + section.offsetHeight;
-      const distance = window.innerHeight - section.getBoundingClientRect().top;
-      scrollYProgress.set(Math.max(0, Math.min(1, distance / range)));
-    };
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-    };
-  }, [scrollYProgress]);
-
   return (
-    <section
-      ref={sectionRef}
-      id="showcase"
-      className="relative overflow-x-clip bg-[#16263f] py-24"
-    >
-      {/* Clean wave transition into and out of the showcase */}
-      <Wave fill="#16263f" className="z-20" />
-      <Wave fill="#16263f" flip className="z-20" />
-      {/* Faint parallax blueprint-grid backdrop — very subtle, masked at the edges */}
-      <motion.div
-        style={{ y: gridY }}
-        aria-hidden
-        className="blueprint-grid pointer-events-none absolute inset-0 z-0 opacity-[0.05] [mask-image:linear-gradient(to_bottom,transparent,black_14%,black_86%,transparent)]"
-      />
-      {/* Soft accent glow for the color break */}
+    <section id="showcase" className="plate-sky relative overflow-hidden py-24">
+      {/* Soft light bloom at the top edge so the plate doesn't read as a flat
+          rectangle dropped between two cream sections. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute left-1/2 top-0 z-0 h-72 w-[44rem] -translate-x-1/2 rounded-full bg-accent/10 blur-3xl"
+        className="pointer-events-none absolute inset-x-0 -top-24 h-72 bg-[radial-gradient(40rem_18rem_at_50%_0%,rgba(255,216,190,0.35),transparent_70%)]"
       />
-
-      <div className="relative z-10 mx-auto max-w-6xl px-6">
-        <div className="mb-12 max-w-2xl">
-          <p className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-blue-200">
-            <Compass className="h-3.5 w-3.5 text-accent" />
-            HOW IT WORKS
+      <div className="relative mx-auto max-w-6xl px-6">
+        <div className="mb-10 max-w-2xl">
+          <p className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-medium text-white/85">
+            <Compass className="h-3.5 w-3.5 text-white" />
+            How it works
           </p>
-          <h2 className="text-3xl font-semibold tracking-tight text-blue-50 sm:text-4xl">
-            Save it, track it, finish it
+          <h2 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+            Track deadlines in one workspace
           </h2>
-          <p className="mt-3 text-blue-100/60">
-            Build your personal roadmap: save opportunities, watch deadlines,
-            tick down, and keep every application on schedule. No spreadsheets
-            required.
+          <p className="mt-3 text-white/80">
+            Save a program, add its deadline, and see what is due next. No
+            spreadsheets, no missed dates.
           </p>
         </div>
 
-        <div className="relative">
-          <div className="relative">
-            <DashboardPreview />
-          </div>
-          <div className="registration-cross pointer-events-none absolute -left-4 -top-4 h-14 w-14 rounded-lg border border-accent/40 bg-background" />
-        </div>
+        <DashboardPreview />
       </div>
     </section>
   );

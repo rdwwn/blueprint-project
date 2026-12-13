@@ -1,244 +1,229 @@
-"use client";
-
-import Link from "next/link";
-import {
-  ArrowUpRight,
-  CalendarDays,
-  Timer,
-} from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
-import { ScrollProgress } from "@/components/scroll-progress";
 import { AnimatedNav } from "@/components/animated-nav";
-import { Reveal } from "@/components/reveal";
-import { BlueprintGrid } from "@/components/blueprint-grid";
-import { AnimatedHero } from "@/components/ui/animated-hero";
-import { HeroSearch } from "@/components/hero-search";
-import { TopSearches } from "@/components/top-searches";
-import { TrustStrip } from "@/components/trust-strip";
-import { Featured } from "@/components/featured";
-import { Showcase } from "@/components/showcase";
-import { Contribute } from "@/components/contribute";
-import { FAQ } from "@/components/faq";
-import { Footer } from "@/components/footer";
-import { FindYourPath } from "@/components/find-your-path";
-import { Wave } from "@/components/wave";
-import { MostPopular } from "@/components/most-popular";
+import { ScrollProgress } from "@/components/scroll-progress";
+import { Hero } from "@/components/hero";
+import {
+  FeaturedPrograms,
+  FieldBento,
+  HowItWorks,
+  type FeaturedItem,
+  type FieldItem,
+} from "@/components/home-blocks";
+import { WeavDivider } from "@/components/weav-divider";
+import { RevealOnScroll } from "@/components/gsap-reveal";
+import { DeadlineRadar, type DeadlineRow } from "@/components/deadline-radar";
 import { HomepageMap } from "@/components/homepage-map";
+import { FAQ } from "@/components/faq";
+import { Contribute } from "@/components/contribute";
+import { Footer } from "@/components/footer";
+import { OPPORTUNITIES, type Opportunity } from "@/data/opportunities";
+import { COVERAGE } from "@/lib/coverage";
+import { FEATURED_NAMES } from "@/lib/featured-names";
 import { slugify } from "@/lib/slug";
-import { OPPORTUNITIES } from "@/data/opportunities";
-import { cn } from "@/lib/utils";
+import type { PanelBucket, PanelStats } from "@/components/home-billow";
 
-const DISPLAY_COUNT = `${Math.floor(OPPORTUNITIES.length / 100) * 100}+`;
+const MONTHS: Record<string, number> = {
+  jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5,
+  jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11,
+};
+
+const DAY = 86_400_000;
+
+function deadlineMs(raw?: string | null): number {
+  if (!raw) return Infinity;
+  const m = raw.match(/(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s*(\d{1,2}),?\s*(\d{4})?/i);
+  if (!m) return Infinity;
+  const month = MONTHS[m[1].slice(0, 3).toLowerCase()];
+  const day = parseInt(m[2], 10);
+  const year = m[3] ? parseInt(m[3], 10) : new Date().getFullYear();
+  return new Date(year, month, day).getTime();
+}
+
+/** Only the six soonest deadlines are resolved on the server and handed to the
+ *  client — the rest of the dataset never leaves the server. */
+function buildDeadlineRows(): DeadlineRow[] {
+  const now = Date.now();
+  return OPPORTUNITIES.map((o) => ({ o, ms: deadlineMs(o.deadline) }))
+    .filter((x) => Number.isFinite(x.ms) && x.ms >= now)
+    .sort((a, b) => a.ms - b.ms)
+    .slice(0, 6)
+    .map(({ o, ms }) => ({
+      name: o.name,
+      slug: slugify(o.name),
+      deadlineAt: ms,
+      deadline: o.deadline,
+      org: o.org,
+      host: o.host,
+      field: o.field,
+    }));
+}
+
+/** One or two clean sentences out of a listing description, for the cards. Many
+ *  source rows repeat their own first sentence, so duplicates are dropped. */
+function firstSentences(raw?: string | null, max = 190): string {
+  const text = (raw ?? "")
+    .replace(/\s+/g, " ")
+    .replace(/\.{2,}/g, ".")
+    .trim();
+  if (!text) {
+    return "Open to high school students — the details and the deadline are on the listing.";
+  }
+
+  const seen = new Set<string>();
+  const unique = text
+    .split(/(?<=[.!?])\s+/)
+    .map((sentence) => sentence.trim())
+    .filter((sentence) => {
+      const key = sentence.toLowerCase();
+      if (!sentence || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+
+  let out = "";
+  for (const sentence of unique) {
+    if (out && out.length + sentence.length > max) break;
+    out = `${out} ${sentence}`.trim();
+  }
+  if (!out) out = `${unique[0].slice(0, max).trimEnd()}…`;
+  return out;
+}
+
+function buildFeatures(): FeaturedItem[] {
+  const byName = new Map(OPPORTUNITIES.map((o) => [o.name, o]));
+  const picked = FEATURED_NAMES.map((name) => byName.get(name))
+    .filter((o): o is Opportunity => Boolean(o))
+    .slice(0, 3);
+
+  return picked.map((o) => ({
+    name: o.name,
+    slug: slugify(o.name),
+    field: o.field ?? "All fields",
+    category: o.category ?? "Program",
+    deadline: o.deadline ?? "Rolling deadline",
+    location: o.location ?? "Online",
+    blurb: firstSentences(o.description),
+  }));
+}
+
+/** Fields with the largest number of live listings. */
+function buildFields(): FieldItem[] {
+  const counts = new Map<string, number>();
+  for (const o of OPPORTUNITIES) {
+    if (!o.field) continue;
+    counts.set(o.field, (counts.get(o.field) ?? 0) + 1);
+  }
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 8)
+    .map(([label, count]) => ({ label, count }));
+}
+
+function buildFree(): number {
+  return OPPORTUNITIES.filter((o) =>
+    /free/i.test(`${o.cost ?? ""} ${o.cost_detail ?? ""}`),
+  ).length;
+}
+
+/** The panel's bar chart: the six largest programme types in the catalogue,
+ *  measured from the data rather than invented for the mock. */
+const CATEGORY_LABELS: Record<string, string> = {
+  "Summer Program": "Summer",
+  Program: "Open",
+  Competition: "Competition",
+  Scholarship: "Scholarship",
+  Internship: "Internship",
+  Certificate: "Certificate",
+  "School Year Program": "School year",
+  Fellowship: "Fellowship",
+  Research: "Research",
+  Other: "Other",
+};
+
+function buildCategoryBuckets(): PanelBucket[] {
+  const counts = new Map<string, number>();
+  for (const o of OPPORTUNITIES) {
+    const raw = o.category ?? "Other";
+    const label = CATEGORY_LABELS[raw] ?? raw;
+    counts.set(label, (counts.get(label) ?? 0) + 1);
+  }
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 6)
+    .map(([label, count]) => ({ label, count }));
+}
+
+function buildPanelStats(): PanelStats {
+  const now = Date.now();
+  const week = now + 7 * DAY;
+  return {
+    total: OPPORTUNITIES.length,
+    closing7: OPPORTUNITIES.filter((o) => {
+      const ms = deadlineMs(o.deadline);
+      return ms >= now && ms <= week;
+    }).length,
+    free: buildFree(),
+    online: COVERAGE.onlinePrograms,
+  };
+}
 
 export default function Home() {
+  const deadlineRows = buildDeadlineRows();
+  const featured = buildFeatures();
+  const fields = buildFields();
+  const buckets = buildCategoryBuckets();
+  const stats = buildPanelStats();
+  const states = Math.min(50, COVERAGE.statesCovered);
+
   return (
     <>
       <ScrollProgress />
       <AnimatedNav />
-      <FindYourPath />
-      <main className="flex-1">
-        <Hero />
-        <DeadlineCountdown />
-        <MostPopular className="mx-auto max-w-[90rem] px-6 py-16 lg:px-12" />
-        <HomepageMap className="bg-muted/30 py-20" />
-        <Showcase />
-        <Featured />
-        <FAQ />
-        <TrustStrip />
-        <Contribute />
+      <main className="lp flex-1">
+        <Hero
+          programs={OPPORTUNITIES.length}
+          states={states}
+          online={COVERAGE.onlinePrograms}
+          rows={deadlineRows}
+          stats={stats}
+          buckets={buckets}
+          fields={fields}
+        />
+
+        <WeavDivider />
+
+        <section className="pb-20 sm:pb-28">
+          <div className="lp-wrap">
+            <RevealOnScroll>
+              <FeaturedPrograms items={featured} />
+            </RevealOnScroll>
+
+            <RevealOnScroll className="mt-16 sm:mt-24">
+              <FieldBento fields={fields.slice(0, 4)} />
+            </RevealOnScroll>
+
+            <RevealOnScroll className="mt-16 sm:mt-24">
+              <DeadlineRadar rows={deadlineRows} />
+            </RevealOnScroll>
+
+            <RevealOnScroll className="mt-16 sm:mt-24">
+              <HomepageMap />
+            </RevealOnScroll>
+
+            <RevealOnScroll className="mt-16 sm:mt-24">
+              <HowItWorks />
+            </RevealOnScroll>
+
+            <RevealOnScroll className="mt-16 sm:mt-24">
+              <FAQ />
+            </RevealOnScroll>
+
+            <RevealOnScroll className="mt-16 sm:mt-24">
+              <Contribute />
+            </RevealOnScroll>
+          </div>
+        </section>
       </main>
       <Footer />
     </>
-  );
-}
-
-function Hero() {
-  const router = useRouter();
-  return (
-    <section className="relative overflow-hidden pt-20">
-      <BlueprintGrid className="absolute inset-0 h-full w-full text-primary/25 opacity-80" />
-      <div className="paper-grain pointer-events-none absolute inset-0 opacity-70" />
-      <div aria-hidden className="pointer-events-none absolute right-1/4 top-1/3 hidden h-80 w-80 rounded-full bg-warning/10 blur-3xl sm:block" />
-      <div aria-hidden className="pointer-events-none absolute left-1/4 top-1/2 hidden h-72 w-72 rounded-full bg-accent/10 blur-3xl sm:block" />
-      <div aria-hidden className="hero-crosshair pointer-events-none absolute left-1/2 top-28 hidden h-72 w-72 -translate-x-1/2 rounded-full border border-primary/10 sm:block" />
-      <span aria-hidden className="geo-accent geo-accent--dot absolute left-[15%] top-[20%] hidden sm:block" />
-      <span aria-hidden className="geo-accent geo-accent--dot absolute right-[20%] top-[30%] hidden sm:block" />
-      <span aria-hidden className="geo-accent geo-accent--ring absolute left-[10%] top-[40%] hidden lg:block" />
-      <span aria-hidden className="geo-accent geo-accent--ring absolute right-[8%] top-[25%] hidden lg:block" />
-      <span aria-hidden className="geo-accent geo-accent--line absolute left-[20%] top-[50%] hidden lg:block" />
-      <span aria-hidden className="draft-corner draft-corner--tl hidden sm:block" />
-      <span aria-hidden className="draft-corner draft-corner--tr hidden sm:block" />
-      <span aria-hidden className="draft-corner draft-corner--bl hidden sm:block" />
-      <span aria-hidden className="draft-corner draft-corner--br hidden sm:block" />
-      <span aria-hidden className="draft-ruler draft-ruler--left hidden md:block" />
-      <span aria-hidden className="draft-ruler draft-ruler--right hidden md:block" />
-      <div className="relative z-10 mx-auto flex max-w-4xl flex-col items-center px-6 pb-24 pt-12 text-center sm:pt-16 lg:pt-20">
-        <Reveal>
-          <AnimatedHero />
-        </Reveal>
-        <Reveal delay={0.1}>
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm">
-            <span className="flex items-center gap-1.5">
-              <span className="font-semibold tabular-nums text-foreground">{DISPLAY_COUNT}</span>
-              <span className="text-muted-foreground">verified programs</span>
-            </span>
-            <span className="hidden h-3 w-px bg-border sm:inline-block" />
-            <span className="flex items-center gap-1.5">
-              <span className="font-semibold text-foreground">50+</span>
-              <span className="text-muted-foreground">fields</span>
-            </span>
-            <span className="hidden h-3 w-px bg-border sm:inline-block" />
-            <span className="flex items-center gap-1.5">
-              <span className="font-semibold text-foreground">100%</span>
-              <span className="text-muted-foreground">free</span>
-            </span>
-            <span className="hidden h-3 w-px bg-border sm:inline-block" />
-            <span className="flex items-center gap-1.5">
-              <span className="font-semibold text-foreground">~2 min</span>
-              <span className="text-muted-foreground">to find your match</span>
-            </span>
-          </div>
-        </Reveal>
-        <Reveal delay={0.25}>
-          <HeroSearch
-            className="mt-8 w-full max-w-2xl"
-            onSearch={(q) => router.push(`/search?q=${encodeURIComponent(q)}`)}
-          />
-        </Reveal>
-        <Reveal delay={0.38}>
-          <TopSearches className="mt-12 w-full" />
-        </Reveal>
-      </div>
-    </section>
-  );
-}
-
-function parseDeadline(d: string): number {
-  const m = d.match(/(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s*\d{1,2},?\s*(\d{4})?/i);
-  if (!m) return Infinity;
-  const months: Record<string, number> = {
-    jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5,
-    jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11,
-  };
-  const month = months[m[1].slice(0, 3).toLowerCase()];
-  const day = parseInt(m[0].match(/\d{1,2}/)![0], 10);
-  const year = m[2] ? parseInt(m[2], 10) : new Date().getFullYear();
-  return new Date(year, month, day).getTime();
-}
-
-function useNow(intervalMs = 60_000) {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), intervalMs);
-    return () => clearInterval(id);
-  }, [intervalMs]);
-  return now;
-}
-
-function DeadlineCountdown() {
-  const now = useNow();
-  const deadlines = useMemo(() => {
-    const day = 86_400_000;
-    return OPPORTUNITIES
-      .map((o) => ({ ...o, ms: parseDeadline(o.deadline ?? "") }))
-      .filter((x) => Number.isFinite(x.ms) && x.ms >= now)
-      .sort((a, b) => a.ms - b.ms)
-      .slice(0, 6)
-      .map((x) => ({
-        name: x.name,
-        slug: slugify(x.name),
-        date: new Date(x.ms),
-        days: Math.max(0, Math.round((x.ms - now) / day)),
-        urgent: x.ms - now <= 7 * day,
-        soon: x.ms - now <= 14 * day,
-        field: x.field,
-      }));
-  }, [now]);
-
-  if (deadlines.length === 0) return null;
-
-  const chipTone = (d: { urgent: boolean; soon: boolean }) =>
-    d.urgent
-      ? "bg-danger/10 text-danger border-danger/25"
-      : d.soon
-        ? "bg-warning/10 text-warning border-warning/25"
-        : "bg-primary/10 text-primary border-primary/25";
-
-  // Normalize the raw spreadsheet text ("September 7th 2026", "Sept 16, 2026"
-  // …) to one consistent, readable format.
-  const dateLabel = (d: Date) =>
-    d.toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    });
-
-  return (
-    <section className="relative overflow-x-clip bg-[#0c4f49] py-16">
-      {/* Wave transitions into and out of the band */}
-      <Wave fill="#0c4f49" />
-      <Wave fill="#0c4f49" flip />
-      <div aria-hidden className="pointer-events-none absolute left-1/2 top-0 h-64 w-[40rem] -translate-x-1/2 rounded-full bg-accent/10 blur-3xl" />
-
-      <div className="relative mx-auto max-w-6xl px-6">
-        <Reveal className="mb-10 text-center">
-          <p className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-blue-100/80">
-            <Timer className="h-3.5 w-3.5 text-warning" />
-            DEADLINE RADAR
-          </p>
-          <h2 className="text-3xl font-semibold tracking-tight text-blue-50 sm:text-4xl">Don&apos;t miss these</h2>
-          <p className="mt-3 text-blue-100/60">
-            Programs with deadlines coming up. Act fast on the ones that interest you.
-          </p>
-        </Reveal>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {deadlines.map((d) => {
-            const tone = chipTone(d);
-            return (
-              <Link
-                key={d.name}
-                href={`/opportunity/${d.slug}`}
-                className="group relative flex flex-col gap-3 overflow-hidden rounded-2xl bg-muted p-5 shadow-xl shadow-black/25 ring-1 ring-black/5 transition hover:-translate-y-0.5 hover:shadow-2xl hover:ring-primary/40"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <p className="line-clamp-2 min-w-0 flex-1 text-sm font-semibold leading-snug text-foreground group-hover:text-primary">
-                    {d.name}
-                  </p>
-                  <span
-                    className={cn(
-                      "inline-flex shrink-0 rounded-full border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider tabular-nums",
-                      tone,
-                    )}
-                  >
-                    {d.days === 1 ? "1 day left" : `${d.days} days left`}
-                  </span>
-                </div>
-                <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
-                  <span className="inline-flex items-center gap-1.5 tabular-nums">
-                    <CalendarDays className="h-3.5 w-3.5" />
-                    {dateLabel(d.date)}
-                  </span>
-                  {d.field && (
-                    <span className="inline-flex items-center rounded-md bg-background/70 px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
-                      {d.field}
-                    </span>
-                  )}
-                </div>
-              </Link>
-            );
-          })}
-        </div>
-        <div className="mt-10 text-center">
-          <Link
-            href="/opportunities"
-            className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-lg transition hover:bg-primary/90"
-          >
-            View all opportunities
-            <ArrowUpRight className="h-4 w-4" />
-          </Link>
-        </div>
-      </div>
-    </section>
   );
 }

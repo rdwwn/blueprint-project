@@ -36,12 +36,12 @@ export function MostPopular({ className }: { className?: string }) {
     <section className={className}>
       <div className="mb-6 flex items-end justify-between gap-3">
         <div>
-          <p className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-warning/30 bg-warning/10 px-3 py-1 text-xs font-medium text-warning">
-            <Flame className="h-3.5 w-3.5" />
-            MOST POPULAR
+          <p className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
+            <Flame className="h-3.5 w-3.5 text-primary" />
+            Most viewed
           </p>
-          <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Top programs students love</h2>
-          <p className="mt-1 text-sm text-muted-foreground">The most viewed, reviewed, and applied-to programs.</p>
+          <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Popular programs</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Most viewed, saved, and reviewed this month.</p>
         </div>
         <Link href="/opportunities" className="hidden text-sm font-medium text-primary hover:underline sm:inline">
           View all →
@@ -60,17 +60,17 @@ function PopularCard({ opp, rank }: { opp: Opportunity; rank: number }) {
   return (
     <Link
       href={`/opportunity/${slugify(opp.name)}`}
-      className="group relative flex h-full flex-col gap-3.5 overflow-hidden rounded-2xl border border-border bg-card p-5 pt-6 shadow-sm transition hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_24px_60px_-24px_rgba(30,88,214,0.35)]"
+      className="group flex h-full flex-col gap-3.5 rounded-xl border border-border bg-card p-5 transition hover:border-primary/40 hover:shadow-[0_1px_3px_rgba(15,23,42,0.06)]"
     >
-      <div className="absolute -left-px -top-px inline-flex h-8 items-center justify-center rounded-br-2xl rounded-tl-2xl bg-primary px-3 text-xs font-bold text-primary-foreground shadow-sm transition group-hover:bg-primary/90">
-        #{rank}
-      </div>
-      <div className="flex items-center gap-3 pt-1.5">
+      <div className="flex items-center gap-3">
         <OrgFavicon host={opp.host} name={opp.org} size={48} className="rounded-lg border border-border bg-background" />
         <div className="min-w-0 flex-1">
           <h3 className="line-clamp-2 text-sm font-semibold">{opp.name}</h3>
           <p className="mt-0.5 text-xs text-muted-foreground">{opp.org}</p>
         </div>
+        <span className="shrink-0 font-mono text-[11px] tabular-nums text-muted-foreground">
+          {String(rank).padStart(2, "0")}
+        </span>
       </div>
       <div className="flex flex-wrap items-center gap-1.5 text-xs">
         {opp.category && (

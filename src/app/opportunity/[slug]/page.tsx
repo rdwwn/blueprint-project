@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { OPPORTUNITIES } from "@/data/opportunities";
 import { slugify } from "@/lib/slug";
+import { tidy } from "@/lib/text";
 import { cn } from "@/lib/utils";
 import { ScrollProgress } from "@/components/scroll-progress";
 import { AnimatedNav } from "@/components/animated-nav";
@@ -40,7 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!opp) return { title: "Opportunity · The Blueprint Project" };
   return {
     title: `${opp.name} · The Blueprint Project`,
-    description: opp.description ?? `${opp.name}, verified opportunity for high schoolers.`,
+    description: tidy(opp.description) || `${opp.name}, verified opportunity for high schoolers.`,
   };
 }
 
@@ -161,10 +162,10 @@ export default async function OpportunityPage({ params }: Props) {
                 </div>
               )}
 
-              {opp.description && (
+              {tidy(opp.description) && (
                 <section className="mt-10">
                   <h2 className="mb-3 text-xl font-semibold">What to expect</h2>
-                  <p className="leading-relaxed text-muted-foreground">{opp.description}</p>
+                  <p className="leading-relaxed text-muted-foreground">{tidy(opp.description)}</p>
                 </section>
               )}
 

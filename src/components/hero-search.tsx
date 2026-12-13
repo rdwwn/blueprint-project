@@ -1,112 +1,130 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
-import { Search } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { ArrowRight, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { isQuizCompleted } from "@/lib/quiz-trigger";
 
-const PLACEHOLDERS = [
-  "Try 'MITES Summer'",
-  "Search paid internships",
-  "Find scholarships for seniors",
-  "AI summer programs",
-  "Free research opportunities",
-  "Competitions for engineers",
-  "Programs for 11th graders",
+const CATEGORIES = [
+  { label: "Internships", href: "/internships" },
+  { label: "Scholarships", href: "/scholarships" },
+  { label: "Competitions", href: "/competitions" },
 ];
+
+const SUGGESTIONS = ["Summer", "Paid", "Research", "Online", "For 11th"];
 
 type Props = {
   className?: string;
   onSearch?: (q: string) => void;
-  vanish?: boolean;
   showPopular?: boolean;
 };
 
+/**
+ * The hero's one control: a white field with a hairline, the category split
+ * built into the bar, the keyboard shortcut spelled out, and one cobalt
+ * action. `/` or ⌘K focuses it from anywhere on the page.
+ */
 export function HeroSearch({ className, onSearch, showPopular = true }: Props) {
+  const router = useRouter();
+  const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
-  const [focused, setFocused] = useState(false);
-  const [placeholderIndex, setPlaceholderIndex] = useState(0);
 
   useEffect(() => {
-    if (focused) return;
-    const id = setInterval(() => {
-      setPlaceholderIndex((i) => (i + 1) % PLACEHOLDERS.length);
-    }, 3000);
-    return () => clearInterval(id);
-  }, [focused]);
+    const onKey = (event: KeyboardEvent) => {
+      const typing = /^(input|textarea|select)$/i.test(
+        (event.target as HTMLElement | null)?.tagName ?? "",
+      );
+      const isSlash = event.key === "/" && !typing;
+      const isK = (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k";
+      if (!isSlash && !isK) return;
+      event.preventDefault();
+      inputRef.current?.focus();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   const handleSubmit = () => {
     const q = query.trim();
     if (!q) return;
-    if (isQuizCompleted()) {
-      onSearch?.(q);
+    if (onSearch) {
+      onSearch(q);
       return;
     }
-    const open = window.__openFindYourPath;
-    if (typeof open === "function" && open()) return;
-    onSearch?.(q);
+    // Onboarding first: the quiz is the product's front door. Once it is done,
+    // the field behaves like a normal search.
+    if (!isQuizCompleted()) {
+      const open = window.__openFindYourPath;
+      if (typeof open === "function" && open()) return;
+    }
+    router.push(`/search?q=${encodeURIComponent(q)}`);
   };
 
   return (
-    <div className={cn("relative w-full", className)}>
-      <div
-        className={cn(
-          "flex items-center rounded-2xl border bg-card px-4 py-3.5 transition-all",
-          focused
-            ? "border-primary/60 ring-4 ring-primary/10 shadow-xl"
-            : "border-border shadow-md",
-        )}
+    <div className={cn("w-full", className)}>
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          handleSubmit();
+        }}
+        role="search"
+        className="lp-search"
       >
-        <Search className="mr-3 h-5 w-5 shrink-0 text-muted-foreground" />
-        <div className="relative min-w-0 flex-1">
-          {/* Cycling placeholder rendered as an animated overlay pinned to the
-              input's exact position — crossfades between phrases instead of
-              hard-cutting, and disappears while typing or focused. */}
-          <AnimatePresence initial={false}>
-            {!focused && query === "" && (
-              <motion.span
-                key={PLACEHOLDERS[placeholderIndex]}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.35, ease: [0.21, 0.47, 0.32, 0.98] }}
-                className="pointer-events-none absolute inset-y-0 left-0 flex items-center whitespace-nowrap text-base text-muted-foreground"
-              >
-                {PLACEHOLDERS[placeholderIndex]}
-              </motion.span>
-            )}
-          </AnimatePresence>
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && handleSubmit()}
-            onFocus={() => setFocused(true)}
-            onBlur={() => setFocused(false)}
-            aria-label="Search opportunities"
-            className="relative w-full bg-transparent pr-4 text-base outline-none placeholder:text-muted-foreground"
-          />
-        </div>
-        <button
-          type="button"
-          onClick={handleSubmit}
-          className="ml-3 inline-flex shrink-0 items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90 active:scale-95"
-        >
-          <Search className="h-4 w-4" />
-          Search
-        </button>
-      </div>
+        <Search className="h-4 w-4 shrink-0 text-ink/35" strokeWidth={1.75} />
+        <input
+          ref={inputRef}
+          type="text"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          aria-label="Search opportunities"
+          placeholder="Search a program, a field or a city"
+          className="min-w-0 flex-1 bg-transparent py-2.5 text-[15px] text-ink outline-none placeholder:text-ink/40"
+        />
 
-      {/* Quick filter chips */}
+        <span
+          aria-hidden
+          className="hidden h-5 w-px shrink-0 bg-line lg:block"
+        />
+
+        <div className="hidden items-center gap-1 lg:flex">
+          {CATEGORIES.map((category) => (
+            <Link
+              key={category.href}
+              href={category.href}
+              className="rounded-[4px] px-2 py-1.5 text-[12.5px] font-medium text-ink/55 transition-colors duration-200 ease-out hover:bg-paper hover:text-ink"
+            >
+              {category.label}
+            </Link>
+          ))}
+        </div>
+
+        <kbd className="lp-kbd" aria-hidden>
+          ⌘K
+        </kbd>
+
+        <button
+          type="submit"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-[5px] bg-brand px-4 py-2.5 text-[13.5px] font-medium text-white transition-colors duration-200 ease-out hover:bg-[#1d4ed8]"
+        >
+          <span className="hidden sm:inline">Search</span>
+          <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
+        </button>
+      </form>
+
       {showPopular && (
-        <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-          <span className="text-xs text-muted-foreground">Popular:</span>
-          {["Summer", "Paid", "Free", "Online", "For 11th", "Research"].map((tag) => (
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5">
+          <span className="lp-eyebrow mr-1">Try</span>
+          {SUGGESTIONS.map((tag) => (
             <button
               key={tag}
-              onClick={() => onSearch?.(tag)}
-              className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground transition hover:border-primary/50 hover:text-primary"
+              type="button"
+              onClick={() => {
+                setQuery(tag);
+                inputRef.current?.focus();
+              }}
+              className="lp-chip"
             >
               {tag}
             </button>

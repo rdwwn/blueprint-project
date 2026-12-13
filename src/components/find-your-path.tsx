@@ -209,36 +209,37 @@ export function FindYourPath() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 28 }}
           transition={{ type: "spring", damping: 26, stiffness: 260 }}
-          className="fixed inset-0 z-[100] overflow-y-auto bg-background"
+          className="fixed inset-0 z-[100] overflow-y-auto bg-white"
         >
+          <div aria-hidden className="quiz-bloom pointer-events-none fixed inset-x-0 top-0 h-72" />
           <div className="relative mx-auto min-h-full max-w-4xl px-4 py-5 sm:px-8 sm:py-10">
             <div aria-hidden className="blueprint-grid pointer-events-none absolute inset-0 opacity-[0.1] [mask-image:linear-gradient(to_bottom,black,transparent_75%)]" />
-            <div className="relative overflow-hidden rounded-3xl border border-border bg-card shadow-[0_24px_80px_-36px_rgba(27,42,74,0.45)]">
+            <div className="relative overflow-hidden rounded-[1.6rem] border border-[rgba(0,28,46,0.08)] bg-white panel-frame">
               <div className="pointer-events-none absolute -left-40 top-1/2 hidden -translate-y-1/2 opacity-[0.06] lg:block">
                 <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" className="h-64 w-64">
-                  <circle cx="100" cy="100" r="96" stroke="#1e58d6" strokeWidth="1.5" />
-                  <circle cx="100" cy="100" r="88" stroke="#1e58d6" strokeWidth="0.75" />
-                  <polygon points="100,8 106,80 100,72 94,80" fill="#1e58d6" />
-                  <polygon points="100,192 106,120 100,128 94,120" fill="#1e58d6" fillOpacity="0.4" />
-                  <polygon points="8,100 80,94 72,100 80,106" fill="#1e58d6" fillOpacity="0.4" />
-                  <polygon points="192,100 120,94 128,100 120,106" fill="#1e58d6" fillOpacity="0.4" />
-                  <polygon points="32,32 84,84 78,78" fill="#1e58d6" fillOpacity="0.3" />
-                  <polygon points="168,32 116,84 122,78" fill="#1e58d6" fillOpacity="0.3" />
-                  <polygon points="32,168 84,116 78,122" fill="#1e58d6" fillOpacity="0.3" />
-                  <polygon points="168,168 116,116 122,122" fill="#1e58d6" fillOpacity="0.3" />
-                  <circle cx="100" cy="100" r="4" fill="#1e58d6" />
+                  <circle cx="100" cy="100" r="96" stroke="#2563eb" strokeWidth="1.5" />
+                  <circle cx="100" cy="100" r="88" stroke="#2563eb" strokeWidth="0.75" />
+                  <polygon points="100,8 106,80 100,72 94,80" fill="#2563eb" />
+                  <polygon points="100,192 106,120 100,128 94,120" fill="#2563eb" fillOpacity="0.4" />
+                  <polygon points="8,100 80,94 72,100 80,106" fill="#2563eb" fillOpacity="0.4" />
+                  <polygon points="192,100 120,94 128,100 120,106" fill="#2563eb" fillOpacity="0.4" />
+                  <polygon points="32,32 84,84 78,78" fill="#2563eb" fillOpacity="0.3" />
+                  <polygon points="168,32 116,84 122,78" fill="#2563eb" fillOpacity="0.3" />
+                  <polygon points="32,168 84,116 78,122" fill="#2563eb" fillOpacity="0.3" />
+                  <polygon points="168,168 116,116 122,122" fill="#2563eb" fillOpacity="0.3" />
+                  <circle cx="100" cy="100" r="4" fill="#2563eb" />
                   <circle cx="100" cy="100" r="2" fill="white" />
-                  <text x="100" y="30" textAnchor="middle" fill="#1e58d6" fontSize="12" fontWeight="700" fontFamily="sans-serif">N</text>
-                  <text x="100" y="180" textAnchor="middle" fill="#1e58d6" fontSize="12" fontWeight="700" fontFamily="sans-serif" opacity="0.4">S</text>
-                  <text x="178" y="105" textAnchor="middle" fill="#1e58d6" fontSize="12" fontWeight="700" fontFamily="sans-serif" opacity="0.4">E</text>
-                  <text x="22" y="105" textAnchor="middle" fill="#1e58d6" fontSize="12" fontWeight="700" fontFamily="sans-serif" opacity="0.4">W</text>
+                  <text x="100" y="30" textAnchor="middle" fill="#2563eb" fontSize="12" fontWeight="700" fontFamily="sans-serif">N</text>
+                  <text x="100" y="180" textAnchor="middle" fill="#2563eb" fontSize="12" fontWeight="700" fontFamily="sans-serif" opacity="0.4">S</text>
+                  <text x="178" y="105" textAnchor="middle" fill="#2563eb" fontSize="12" fontWeight="700" fontFamily="sans-serif" opacity="0.4">E</text>
+                  <text x="22" y="105" textAnchor="middle" fill="#2563eb" fontSize="12" fontWeight="700" fontFamily="sans-serif" opacity="0.4">W</text>
                 </svg>
               </div>
-              <div className="h-2 bg-gradient-to-r from-primary via-accent to-primary" />
+              <div className="h-1.5 bg-[linear-gradient(90deg,#8fd3ff,#0080fc_58%,#8fd3ff)]" />
               <div className="p-5 sm:p-8">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl pill-sky text-primary ring-1 ring-[rgba(0,128,252,0.16)]">
                       <Compass className="h-5 w-5" />
                     </span>
                     <div>
@@ -253,7 +254,7 @@ export function FindYourPath() {
 
                 <div className="mt-6 flex gap-1.5" aria-label={`Step ${step + 1} of 6`}>
                   {Array.from({ length: 6 }, (_, index) => (
-                    <div key={index} className={cn("h-1.5 flex-1 rounded-full transition-colors duration-300", index <= step ? "bg-primary" : "bg-muted")} />
+                    <div key={index} className={cn("h-2 flex-1 rounded-full transition-all duration-300", index <= step ? "bg-[linear-gradient(90deg,#3aa1ff,#0080fc)]" : "bg-[rgba(0,28,46,0.07)]")} />
                   ))}
                 </div>
 
@@ -282,7 +283,7 @@ export function FindYourPath() {
                   </motion.div>
                 </AnimatePresence>
 
-                <div className="mt-9 flex items-center justify-between border-t border-border pt-5">
+                <div className="mt-9 flex items-center justify-between border-t border-[rgba(0,28,46,0.07)] pt-5">
                   {step > 0 ? (
                     <button type="button" onClick={() => setStep((value) => value - 1)} className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground">
                       <ArrowLeft className="h-4 w-4" /> Back
@@ -291,11 +292,11 @@ export function FindYourPath() {
                     <button type="button" onClick={() => { close(); router.push("/opportunities"); }} className="rounded-xl px-4 py-2.5 text-sm font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground">Skip for now</button>
                   )}
                   {step < 5 ? (
-                    <button type="button" onClick={() => setStep((value) => value + 1)} disabled={!canAdvance} className={cn("inline-flex items-center gap-2 rounded-xl px-6 py-2.5 text-sm font-semibold transition", canAdvance ? "bg-primary text-primary-foreground hover:bg-primary/90" : "cursor-not-allowed bg-muted text-muted-foreground")}>
+                    <button type="button" onClick={() => setStep((value) => value + 1)} disabled={!canAdvance} className={cn("inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold transition", canAdvance ? "bg-primary text-primary-foreground hover:bg-primary/90" : "cursor-not-allowed bg-muted text-muted-foreground")}>
                       Next <ArrowRight className="h-4 w-4" />
                     </button>
                   ) : (
-                    <button type="button" onClick={finish} disabled={!canAdvance} className={cn("inline-flex items-center gap-2 rounded-xl px-6 py-2.5 text-sm font-semibold transition", canAdvance ? "bg-primary text-primary-foreground hover:bg-primary/90" : "cursor-not-allowed bg-muted text-muted-foreground")}>
+                    <button type="button" onClick={finish} disabled={!canAdvance} className={cn("inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold transition", canAdvance ? "bg-primary text-primary-foreground hover:bg-primary/90" : "cursor-not-allowed bg-muted text-muted-foreground")}>
                       See my matches <ArrowRight className="h-4 w-4" />
                     </button>
                   )}
@@ -311,7 +312,7 @@ export function FindYourPath() {
 
 function OptionButton({ active, children, onClick, className }: { active: boolean; children: React.ReactNode; onClick: () => void; className?: string }) {
   return (
-    <button type="button" onClick={onClick} className={cn("rounded-2xl border p-5 text-left text-sm font-medium transition-all sm:p-6", active ? "border-primary bg-primary/10 text-primary shadow-sm" : "border-border bg-card hover:border-primary/40 hover:bg-muted", className)}>
+    <button type="button" onClick={onClick} className={cn("rounded-[1.1rem] border p-5 text-left text-sm font-medium transition-all sm:p-6", active ? "border-primary bg-[rgba(0,128,252,0.07)] text-primary shadow-[0_16px_32px_-24px_rgba(0,128,252,0.9)]" : "border-[rgba(0,28,46,0.08)] bg-white hover:-translate-y-0.5 hover:border-primary/40 hover:bg-[#f8fcff] hover:shadow-[0_18px_34px_-26px_rgba(0,28,46,0.45)]", className)}>
       {children}
     </button>
   );

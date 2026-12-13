@@ -1,11 +1,3 @@
-import { cn } from "@/lib/utils";
-
-export function LogoMark({ className }: { className?: string }) {
-  return (
-    <img
-      src="/logo-icon.png"
-      alt="Blueprint Project logo"
-      className={cn("h-8 w-8 shrink-0 object-contain", className)}
-    />
-  );
-}
+// One mark everywhere: this module is a thin alias so older imports keep
+// rendering the same SVG as the nav and footer.
+export { LogoMark } from "@/components/logo";

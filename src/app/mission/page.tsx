@@ -7,8 +7,6 @@ import { ScrollProgress } from "@/components/scroll-progress";
 import { Reveal } from "@/components/reveal";
 import { BlueprintGrid } from "@/components/blueprint-grid";
 import { Footer } from "@/components/footer";
-import { Wave } from "@/components/wave";
-import { cn } from "@/lib/utils";
 import { OPPORTUNITIES } from "@/data/opportunities";
 
 const DISPLAY_COUNT = `${Math.floor(OPPORTUNITIES.length / 100) * 100}+`;
@@ -112,38 +110,27 @@ export default function MissionPage() {
           </div>
         </section>
 
-<section className="relative overflow-x-clip bg-[#0c4f49]">
-          <Wave fill="#0c4f49" className="z-10" />
-          <Wave fill="#0c4f49" flip className="z-10" />
-          <div className="relative mx-auto max-w-6xl px-6 py-24 lg:px-12">
-            <Reveal className="mx-auto mb-14 max-w-2xl text-center">
-              <p className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium text-blue-100/90">
-                <ShieldCheck className="h-3.5 w-3.5" />
-                THE BLUEPRINT PROMISE
+        <section className="border-t border-border">
+          <div className="relative mx-auto max-w-6xl px-6 py-20 lg:px-12">
+            <Reveal className="mb-10 max-w-2xl">
+              <p className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
+                <ShieldCheck className="h-3.5 w-3.5 text-primary" />
+                The Blueprint promise
               </p>
-              <h2 className="text-3xl font-bold tracking-tight text-blue-50 sm:text-4xl">
+              <h2 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
                 No hidden agenda
               </h2>
-              <p className="mt-4 text-base text-blue-100/70">
+              <p className="mt-3 text-muted-foreground">
                 Three promises we make to every student who uses Blueprint.
               </p>
             </Reveal>
 
-            <div className="grid gap-6 sm:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-3">
               {PROMISES.map((p, i) => (
                 <Reveal key={p.title} delay={i * 0.08}>
-                  <div className="flex h-full flex-col rounded-2xl border border-white/15 bg-white p-6 shadow-lg shadow-black/20 transition hover:-translate-y-1 hover:border-white/30 hover:shadow-xl">
-                  <div
-                    className={cn(
-                      "mb-5 inline-flex h-12 w-12 items-center justify-center rounded-xl",
-                      p.accent
-                        ? "bg-accent/10 text-accent"
-                        : "bg-primary/10 text-primary",
-                    )}
-                  >
-                    <p.icon className="h-6 w-6" />
-                  </div>
-                  <h2 className="text-lg font-semibold">{p.title}</h2>
+                  <div className="flex h-full flex-col rounded-xl border border-border bg-card p-5 transition hover:border-primary/40">
+                  <p.icon className="mb-4 h-5 w-5 text-primary" strokeWidth={1.5} />
+                  <h2 className="text-base font-semibold">{p.title}</h2>
                   <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                     {p.desc}
                   </p>

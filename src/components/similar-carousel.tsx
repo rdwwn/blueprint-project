@@ -3,6 +3,7 @@
 import { useRef, useState, useEffect, useCallback } from "react";
 import { motion, useMotionValue, animate, type PanInfo } from "motion/react";
 import Link from "next/link";
+import { tidy } from "@/lib/text";
 import {
   ArrowLeft,
   ArrowRight,
@@ -161,7 +162,7 @@ export function SimilarCarousel({
                   )}
                 </div>
                 <p className="line-clamp-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-                  {o.description || o.eligibility}
+                  {tidy(o.description) || o.eligibility}
                 </p>
                 <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-border pt-4 text-xs text-muted-foreground">
                   <span className="inline-flex items-center gap-1"><MapPin className="h-3 w-3" />{o.location || "Online"}</span>
