@@ -8,7 +8,6 @@ import { useCompare } from "@/lib/use-compare-colleges";
 import { cn } from "@/lib/utils";
 import { ScrollProgress } from "@/components/scroll-progress";
 import { AnimatedNav } from "@/components/animated-nav";
-import { SheetHeader } from "@/components/sheet-header";
 import { Footer } from "@/components/footer";
 
 const TYPE_FILTERS = ["All", "Ivy League", "Research", "Public", "Private", "Liberal Arts"] as const;
@@ -38,13 +37,22 @@ export default function CollegesPage() {
     <>
       <ScrollProgress />
       <AnimatedNav />
-      <main className="flex-1">
-        <SheetHeader
-          sheet="SHEET 05 · COLLEGES"
-          title="Find and compare colleges"
-          deck={`Real acceptance rates, costs, and student vibes for ${COLLEGES.length} top schools. Add up to 4 to compare side by side.`}
-        >
-            <div className="rounded-2xl border border-border bg-white/80 p-4 backdrop-blur-sm">
+      <main className="flex-1 pt-24">
+        <section className="relative overflow-hidden border-b border-border bg-card/40">
+          <div aria-hidden className="blueprint-grid absolute inset-0 opacity-[0.08]" />
+          <div className="relative mx-auto max-w-[90rem] px-6 py-16 lg:px-12">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <GraduationCap className="h-4 w-4 text-accent" />
+              <span>Compare Colleges</span>
+            </div>
+            <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">
+              Find and compare colleges
+            </h1>
+            <p className="mt-3 max-w-2xl text-lg text-muted-foreground">
+              Real acceptance rates, costs, and student vibes for {COLLEGES.length} top schools. Add up to 4 to compare side by side.
+            </p>
+
+            <div className="mt-6 rounded-2xl border border-border bg-card p-4">
               <div className="relative">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <input
@@ -64,7 +72,8 @@ export default function CollegesPage() {
                 <FilterPills options={SETTING_FILTERS} value={setting} onChange={setSetting} />
               </div>
             </div>
-        </SheetHeader>
+          </div>
+        </section>
 
         <section className="mx-auto max-w-[90rem] px-6 py-12 lg:px-12">
           <div className="mb-4 flex items-center justify-between">

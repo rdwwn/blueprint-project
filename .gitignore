@@ -48,19 +48,9 @@ bp_css_probe.css
 import_data.py
 update_fields.py
 
-# local downloads and export dumps (large, not app code)
-/artcraft-download/
-/openscreen-download/
-/social-posts/
-
-# local run artefacts
-/dev-server.log
-/supabase/.temp/
-
 # vercel
 .vercel
 
 # typescript
 *.tsbuildinfo
-
 next-env.d.ts

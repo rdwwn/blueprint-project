@@ -80,16 +80,16 @@ function createBadgeEl(group: LocationGroup): HTMLDivElement {
   el.title = `${group.label} · ${n} program${n === 1 ? "" : "s"}`;
   el.innerHTML = `
     <div style="position:relative;width:38px;height:38px">
-      <div style="width:38px;height:38px;border-radius:50%;background:#fff;border:2px solid #2563eb;box-shadow:0 2px 10px rgba(15,23,42,.28);display:flex;align-items:center;justify-content:center;overflow:hidden">
+      <div style="width:38px;height:38px;border-radius:50%;background:#fff;border:2px solid #1e58d6;box-shadow:0 2px 10px rgba(15,23,42,.28);display:flex;align-items:center;justify-content:center;overflow:hidden">
         ${
           fav
             ? `<img src="${fav}" width="22" height="22" style="border-radius:5px" alt=""/>`
-            : `<span style="font:700 14px system-ui,sans-serif;color:#2563eb">${initial}</span>`
+            : `<span style="font:700 14px system-ui,sans-serif;color:#1e58d6">${initial}</span>`
         }
       </div>
       ${
         n > 1
-          ? `<div style="position:absolute;top:-7px;right:-9px;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#2563eb;color:#fff;font:700 11px/20px system-ui,sans-serif;text-align:center;box-shadow:0 2px 6px rgba(15,23,42,.3)">${n > 99 ? "99+" : n}</div>`
+          ? `<div style="position:absolute;top:-7px;right:-9px;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#1e58d6;color:#fff;font:700 11px/20px system-ui,sans-serif;text-align:center;box-shadow:0 2px 6px rgba(15,23,42,.3)">${n > 99 ? "99+" : n}</div>`
           : ""
       }
     </div>`;
@@ -108,11 +108,11 @@ function buildPopupHTML(group: LocationGroup): string {
           ${
             fav
               ? `<img src="${fav}" alt="" style="width:24px;height:24px;border-radius:6px;flex-shrink:0;border:1px solid #e3ddcf;padding:1px;background:#fff"/>`
-              : `<span style="width:24px;height:24px;border-radius:6px;flex-shrink:0;background:#eff6ff;display:flex;align-items:center;justify-content:center;font:700 11px system-ui,sans-serif;color:#2563eb">${escapeHtml((p.org ?? p.name).charAt(0).toUpperCase())}</span>`
+              : `<span style="width:24px;height:24px;border-radius:6px;flex-shrink:0;background:#eaf0fd;display:flex;align-items:center;justify-content:center;font:700 11px system-ui,sans-serif;color:#1e58d6">${escapeHtml((p.org ?? p.name).charAt(0).toUpperCase())}</span>`
           }
           <span style="min-width:0;flex:1">
             <span style="display:block;font-size:12.5px;font-weight:600;color:#1b2a4a;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(p.name)}</span>
-            ${p.deadline ? `<span style="display:block;font-size:10.5px;color:#475569;margin-top:1px">⏱ ${escapeHtml(p.deadline)}</span>` : ""}
+            ${p.deadline ? `<span style="display:block;font-size:10.5px;color:#5d6b80;margin-top:1px">⏱ ${escapeHtml(p.deadline)}</span>` : ""}
           </span>
         </a>`;
     })
@@ -120,11 +120,11 @@ function buildPopupHTML(group: LocationGroup): string {
 
   return `
     <div style="min-width:250px;max-width:300px;font-family:system-ui,-apple-system,sans-serif;padding:2px">
-      <p style="margin:0 0 6px;font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#475569">${escapeHtml(group.label)} · ${group.programs.length} program${group.programs.length === 1 ? "" : "s"}</p>
+      <p style="margin:0 0 6px;font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#5d6b80">${escapeHtml(group.label)} · ${group.programs.length} program${group.programs.length === 1 ? "" : "s"}</p>
       <div style="max-height:280px;overflow-y:auto;margin:0 -4px;padding:0 4px">${rowHtml}</div>
       ${
         rest > 0
-          ? `<p style="margin:8px 0 0;font-size:11px;color:#475569">+${rest} more at <a href="/opportunities" style="color:#2563eb;font-weight:600;text-decoration:none">blueprintproject.app</a></p>`
+          ? `<p style="margin:8px 0 0;font-size:11px;color:#5d6b80">+${rest} more at <a href="/opportunities" style="color:#1e58d6;font-weight:600;text-decoration:none">blueprintproject.app</a></p>`
           : ""
       }
     </div>`;

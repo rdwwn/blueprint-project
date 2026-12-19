@@ -14,5 +14,5 @@ export const metadata: Metadata = {
 };
 
 export default function OpportunitiesPage() {
-  return <><ScrollProgress /><AnimatedNav /><Suspense fallback={<main className="mx-auto max-w-6xl flex-1 px-6 pt-14 py-16"><p className="text-muted-foreground">Loading opportunities…</p></main>}><div className="relative"><div className="relative"><SearchView /></div></div></Suspense><Footer /></>;
+  return <><ScrollProgress /><AnimatedNav /><Suspense fallback={<main className="mx-auto max-w-6xl flex-1 px-6 pt-14 py-16"><p className="text-muted-foreground">Loading opportunities…</p></main>}><SearchView /></Suspense><Footer /></>;
 }

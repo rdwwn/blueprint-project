@@ -1,12 +1,46 @@
 @import "tailwindcss";
 
-/* The single source of truth for colour, type, space, radii, shadows and
-   motion. Everything below is layout, pattern and component styling. */
-@import "./design-tokens.css";
+:root {
+  --background: #faf9f4;
+  --foreground: #1b2a4a;
+  --muted: #f2efe6;
+  --muted-foreground: #5d6b80;
+  --card: #ffffff;
+  --card-foreground: #1b2a4a;
+  --border: #e3ddcf;
+  --primary: #1e58d6;
+  --primary-foreground: #ffffff;
+  --accent: #0f766e;
+  --accent-foreground: #f0fdfa;
+  --success: #0f9d6e;
+  --warning: #d97706;
+  --danger: #dc2626;
+  --navy: #0f172a;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-navy: var(--navy);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 5.5rem;
+  scroll-padding-top: 3.5rem;
 }
 
 body {
@@ -181,22 +215,35 @@ body {
   right: 10px;
 }
 
-/* Straight hairline divider between stacked colour bands. Kept at 1px so
-   it can never overlap or clip the content of either section. */
+/* Clean single wave transition between sections. */
 .wave-band {
   position: absolute;
   left: 0;
   top: 0;
   width: 100%;
-  height: 1px;
+  line-height: 0;
   pointer-events: none;
   z-index: 2;
-  transform: translateY(-1px);
+  /* Hang the band flush against the section edge (its own height). */
+  transform: translateY(-100%);
 }
 .wave-band--flip {
   top: auto;
   bottom: 0;
-  transform: translateY(1px);
+  /* Single deterministic transform: flip the svg vertically about its
+     center, then hang the band just below the section edge so the wave
+     never renders inside the section over its content. */
+  transform: translateY(100%) scaleY(-1);
+}
+.wave-band svg {
+  display: block;
+  width: 100%;
+  height: 60px;
+}
+@media (min-width: 768px) {
+  .wave-band svg {
+    height: 72px;
+  }
 }
 
 /* Focused drafting treatment for the hero and detail headers. */
@@ -450,426 +497,3 @@ body {
   .text-foreground { color: #1b1b1b !important; }
   .text-muted-foreground { color: #555 !important; }
 }
-
-/* ---------- Light pools and cloud wash (billow register) ---------- */
-
-/* Soft, blurry light behind the hero: cobalt pools over white, no other hue.
-   Sits under the drafting grid. */
-.wash-sky {
-  background: linear-gradient(180deg, #f2fbff 0%, #ffffff 100%);
-}
-
-.pill-sky {
-  background: var(--sky);
-}
-
-.plate-sky {
-  background: var(--sky);
-}
-
-.hero-glow {
-  background:
-    radial-gradient(46rem 22rem at 50% -6%, rgba(0, 128, 252, 0.22), rgba(0, 128, 252, 0) 68%),
-    radial-gradient(34rem 18rem at 18% 8%, rgba(219, 243, 255, 0.95), rgba(219, 243, 255, 0) 70%),
-    radial-gradient(30rem 16rem at 82% 4%, rgba(195, 234, 255, 0.85), rgba(195, 234, 255, 0) 70%);
-  filter: blur(6px);
-}
-
-/* ---- billow chrome (nav / hero bloom / texture) ---- */
-
-/* Pale cloud wash behind the hero copy — soft, no visible edge. */
-.cloud-top {
-  background:
-    radial-gradient(70% 75% at 50% -6%, rgba(206, 238, 255, 0.95) 0%, rgba(231, 246, 255, 0.7) 42%, rgba(255, 255, 255, 0) 76%);
-}
-
-/* The two-lobed azure bloom the product panel floats on. */
-
-
-/* Wide, soft elevation for the floating product panel. */
-.panel-frame {
-  box-shadow:
-    0 1px 2px rgba(0, 28, 46, 0.06),
-    0 14px 28px -16px rgba(0, 28, 46, 0.22),
-    0 70px 120px -70px rgba(0, 86, 168, 0.55);
-}
-
-/* ---------- continuity pass: the wash dissolves, it is never clipped ---------- */
-
-.hero-bloom {
-  position: absolute;
-  left: 50%;
-  top: -3rem;
-  z-index: 0;
-  height: calc(100% + 8rem);
-  width: min(112%, 86rem);
-  transform: translateX(-50%);
-  pointer-events: none;
-  opacity: 1;
-  /* Every stop lands on full transparency well inside the box, so the glow can
-     never end on the layer's own edge — that straight line was the rectangle. */
-  background:
-    radial-gradient(62% 70% at 50% 56%, rgba(0, 133, 252, 0.9) 0%, rgba(0, 133, 252, 0.66) 40%, rgba(0, 133, 252, 0.26) 72%, rgba(0, 133, 252, 0) 100%),
-    radial-gradient(44% 58% at 22% 68%, rgba(0, 152, 255, 0.7) 0%, rgba(0, 152, 255, 0.26) 58%, rgba(0, 152, 255, 0) 100%),
-    radial-gradient(44% 58% at 78% 68%, rgba(0, 152, 255, 0.7) 0%, rgba(0, 152, 255, 0.26) 58%, rgba(0, 152, 255, 0) 100%),
-    radial-gradient(34% 26% at 50% 17%, rgba(120, 214, 255, 0.7) 0%, rgba(120, 214, 255, 0) 100%);
-  filter: blur(20px) saturate(116%);
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.6) 13%, #000 30%, #000 66%, rgba(0, 0, 0, 0.6) 86%, transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.6) 13%, #000 30%, #000 66%, rgba(0, 0, 0, 0.6) 86%, transparent 100%);
-}
-
-/* Display type is defined once, in design-tokens.css. */
-
-/* ---- continuous page: seam, search glow, quiz chrome, state map ---- */
-.seam {
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(0, 28, 46, 0.07) 20%, rgba(0, 128, 252, 0.3) 50%, rgba(0, 28, 46, 0.07) 80%, transparent);
-}
-
-.search-bloom {
-  position: absolute;
-  left: 50%;
-  top: -2.25rem;
-  transform: translateX(-50%);
-  width: min(125%, 46rem);
-  height: 9rem;
-  background: radial-gradient(closest-side at 50% 50%, rgba(0, 128, 252, 0.2), rgba(0, 150, 255, 0.09) 62%, rgba(0, 150, 255, 0) 100%);
-  filter: blur(26px);
-  pointer-events: none;
-  z-index: 0;
-}
-
-.quiz-bloom {
-  background: radial-gradient(46rem 20rem at 50% 0%, #d8f0ffe6, #eaf8ff99 55%, #ffffff00 100%);
-}
-
-.usmap path {
-  stroke: #ffffff;
-  stroke-width: 0.6;
-  transition: fill 0.18s ease;
-}
-.usmap path:hover {
-  fill: #0080fc;
-}
-
-/* ---------- one atmosphere behind every page ---------- */
-
-/* Fixed, so the cloud does not restart at section boundaries: scroll through
-   the whole site and the same wash carries on. Sections sit above it and stay
-   transparent, which is what stops the page reading as stacked slides. */
-.page-atmosphere {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-.page-cloud {
-  position: absolute;
-  border-radius: 9999px;
-  filter: blur(90px);
-  opacity: 0.6;
-  will-change: transform;
-}
-.page-cloud--hero {
-  top: -18rem;
-  left: 50%;
-  margin-left: -55rem;
-  width: 110rem;
-  height: 52rem;
-  background: radial-gradient(closest-side, #bfe6ff 0%, rgba(191, 230, 255, 0) 100%);
-  animation: cloud-drift 46s ease-in-out infinite alternate;
-}
-.page-cloud--left {
-  top: 42%;
-  left: -20rem;
-  width: 68rem;
-  height: 44rem;
-  background: radial-gradient(closest-side, #d9f1ff 0%, rgba(217, 241, 255, 0) 100%);
-  animation: cloud-drift 62s ease-in-out infinite alternate-reverse;
-}
-.page-cloud--right {
-  top: 74%;
-  right: -18rem;
-  width: 62rem;
-  height: 40rem;
-  background: radial-gradient(closest-side, #d3ecff 0%, rgba(211, 236, 255, 0) 100%);
-  animation: cloud-drift 74s ease-in-out infinite alternate;
-}
-@keyframes cloud-drift {
-  from {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  to {
-    transform: translate3d(2.5rem, 1.75rem, 0) scale(1.08);
-  }
-}
-
-
-
-/* Homepage Mapbox markers, styled to the plate language. */
-.bp-spot {
-  display: block;
-  padding: 0;
-  border: 0;
-  border-radius: 9999px;
-  background: #0080fc;
-  cursor: pointer;
-  box-shadow:
-    0 0 0 3px rgba(255, 255, 255, 0.9),
-    0 10px 20px -10px rgba(0, 45, 90, 0.7);
-  transition: transform 0.16s ease, background 0.16s ease;
-}
-.bp-spot:hover {
-  transform: scale(1.35);
-  background: #0059c9;
-}
-.bp-popup .mapboxgl-popup-content {
-  padding: 9px 12px;
-  border-radius: 12px;
-  border: 1px solid rgba(0, 28, 46, 0.06);
-  box-shadow: 0 20px 44px -24px rgba(0, 28, 46, 0.55);
-}
-.bp-popup__label {
-  margin: 0;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: #0b233a;
-}
-.bp-popup__meta {
-  margin: 2px 0 0;
-  font-size: 11px;
-  color: #4c6476;
-}
-.mapboxgl-ctrl-attrib {
-  font-size: 10px;
-  opacity: 0.65;
-}
-.mapboxgl-ctrl-group {
-  border-radius: 10px;
-  box-shadow: 0 10px 24px -18px rgba(0, 28, 46, 0.6);
-}
-
-/* ---------- white stays the surface, blue is the accent ---------- */
-
-
-
-/* A section surface that returns to white at both seams, so two stacked
-   sections never end in a hard colour edge. */
-
-
-
-
-/* Pink never becomes a surface: it is a mark, a rule, a number, a dot. */
-
-
-
-
-
-
-/* ---------- white is the surface, blue is the only accent ---------- */
-
-.plate-cool {
-  background: linear-gradient(180deg, #f7fbff 0%, #ffffff 100%);
-}
-
-/* A section surface that returns to white at both seams, so two stacked
-   sections never end in a hard colour edge. */
-.wash-cool {
-  background: linear-gradient(180deg, #ffffff 0%, #f4faff 26%, #f4faff 74%, #ffffff 100%);
-}
-
-/* Blue is the only accent, and it is a mark: a rule, a number, a dot. */
-.accent-rule {
-  display: block;
-  height: 2px;
-  width: 2.25rem;
-  border-radius: 9999px;
-  background: var(--primary);
-}
-
-/* ---------- coverage map: plain SVG, so no tile service or token can break it ---------- */
-
-.coverage-map .cm-state {
-  transition: fill 0.16s ease;
-}
-.coverage-map .cm-state:hover {
-  fill: #0b241e;
-}
-.coverage-map .cm-state--empty:hover {
-  fill: #d8d3c2;
-}
-
-/* ---------- scroll reveal: CSS-only, so content is never hidden if JS fails ---------- */
-
-/* Progressive enhancement: browsers with view timelines slide a block up as it
-   enters. Everywhere else the block is simply there. */
-@supports (animation-timeline: view()) {
-  .reveal-up {
-    animation: reveal-up linear both;
-    animation-timeline: view();
-    animation-range: entry 5% cover 25%;
-  }
-}
-@keyframes reveal-up {
-  from {
-    opacity: 0;
-    transform: translateY(26px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .reveal-up {
-    animation: none;
-  }
-}
-
-/* ================================================================
-   2026 type + colour pass — final layer, wins over everything above
-   ================================================================ */
-
-/* Palette in one place: 60% white canvas, 30% ink structure, 10% blue marks.
-   The border goes neutral (it was pale blue, which tinted every card). */
-/* Display type lives in design-tokens.css. */
-.serif em {
-  font-style: italic;
-}
-
-/* Blurred colour blobs are the first thing on every AI-design tell list.
-   They are gone: the surface is one white canvas with hairline structure. */
-.page-cloud {
-  display: none;
-}
-.wash-cool,
-.plate-cool {
-  background: #ffffff;
-}
-.quiz-bloom {
-  background: radial-gradient(46rem 20rem at 50% 0%, #f2f4f7 0%, rgba(255, 255, 255, 0) 100%);
-}
-
-/* Section rules draw themselves in from the left as the section enters. */
-@supports (animation-timeline: view()) {
-  .rule-draw {
-    transform-origin: left center;
-    animation: rule-draw linear both;
-    animation-timeline: view();
-    animation-range: entry 0% cover 9%;
-  }
-}
-@keyframes rule-draw {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
-/* Headings are wiped down instead of every block fading up identically. */
-@supports (animation-timeline: view()) {
-  .reveal-wipe {
-    animation: reveal-wipe linear both;
-    animation-timeline: view();
-    animation-range: entry 10% cover 30%;
-  }
-}
-@keyframes reveal-wipe {
-  from {
-    clip-path: inset(0 0 96% 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .rule-draw,
-  .reveal-wipe {
-    animation: none;
-  }
-}
-
-/* The reference's hover: a short spring, not a colour snap. */
-.spring {
-  transition:
-    transform 0.3s var(--ease-spring),
-    background-color 0.3s ease,
-    color 0.25s ease,
-    border-color 0.25s ease;
-}
-.spring:hover {
-  transform: translateY(-3px);
-}
-
-/* Section washes, straight from the token set. */
-.bg-water {
-  background: var(--color-water);
-}
-.bg-primrose {
-  background: var(--color-primrose);
-}
-.bg-derby {
-  background: var(--color-derby);
-}
-.bg-melanie {
-  background: var(--color-melanie);
-}
-.bg-ecru {
-  background: var(--color-paper);
-}
-.bg-gable {
-  background: var(--color-ink);
-  color: var(--color-paper);
-}
-
-/* Palette and type are locked in design-tokens.css. */
-
-html {
-  scroll-padding-top: 6.5rem;
-}
-
-body {
-  background: var(--color-paper);
-  color: var(--color-ink);
-  font-family: var(--font-inter), ui-sans-serif, system-ui, -apple-system,
-    "Segoe UI", sans-serif;
-}
-
-::selection {
-  background: rgba(37, 99, 235, 0.16);
-  color: var(--color-ink);
-}
-
-/* Blurred colour behind anything is the loudest generated-design tell. */
-.hero-glow,
-.hero-bloom,
-.search-bloom,
-.quiz-bloom,
-.page-cloud {
-  display: none;
-}
-
-/* The map: neutral ramp, cobalt for the busiest step, cobalt on hover. */
-.coverage-map .cm-state:hover,
-.coverage-map .cm-state:focus-visible {
-  fill: #1d4ed8;
-}
-.coverage-map .cm-state--empty:hover {
-  fill: #dcd7ce;
-}
-.usmap path:hover {
-  fill: #2563eb;
-}
-
-/* Filter bars and pills follow the locked palette. */
-.bp-range::-webkit-slider-thumb {
-  border-color: var(--color-brand);
-}
-.bp-range::-moz-range-thumb {
-  border-color: var(--color-brand);
-}
-

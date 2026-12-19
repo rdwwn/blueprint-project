@@ -1,108 +1,108 @@
 import Link from "next/link";
-import { Mail } from "lucide-react";
+import { Compass, Mail } from "lucide-react";
 import { SiInstagram, SiTiktok } from "react-icons/si";
 import { Logo } from "@/components/logo";
-import { OPPORTUNITIES } from "@/data/opportunities";
-import { COVERAGE } from "@/lib/coverage";
-import { publicCount } from "@/lib/format";
+import type { ComponentType } from "react";
 
-const SOCIAL = [
-  { label: "instagram", href: "https://instagram.com/blueprintproject.app", Icon: SiInstagram },
-  { label: "tiktok", href: "https://tiktok.com/@blueprintproject.app", Icon: SiTiktok },
-  { label: "email", href: "mailto:contact@blueprintproject.app", Icon: Mail },
+const EXPLORE = [
+  { label: "Features", href: "/#features" },
+  { label: "How it works", href: "/#showcase" },
+  { label: "Opportunities", href: "/#featured" },
+  { label: "About", href: "/mission" },
 ];
 
-const PRIMARY = [
-  { label: "Opportunities", href: "/opportunities" },
-  { label: "Deadline radar", href: "/#deadlines" },
-  { label: "Coverage map", href: "/#coverage" },
-  { label: "Fields", href: "/#fields" },
-  { label: "Student reviews", href: "/reviews" },
-];
-
-const SECONDARY = [
-  { label: "About the project", href: "/mission" },
+const RESOURCES = [
+  { label: "Opportunity database", href: "/search" },
+  { label: "Reviews", href: "/reviews" },
   { label: "Blog", href: "/blog" },
   { label: "Resources", href: "/resources" },
-  { label: "Submit a program", href: "/contribute/list" },
-  { label: "Contact", href: "mailto:contact@blueprintproject.app" },
 ];
 
-const LEGAL = [
-  { label: "Privacy", href: "/privacy" },
-  { label: "Terms", href: "/terms" },
-  { label: "Cookies", href: "/cookies" },
+type SocialLink = {
+  label: string;
+  href: string;
+  Icon: ComponentType<{ className?: string; size?: number | string }>;
+  external: boolean;
+};
+
+const SOCIAL: SocialLink[] = [
+  { label: "Instagram", href: "https://instagram.com/blueprintproject.app", Icon: SiInstagram, external: true },
+  { label: "TikTok", href: "https://tiktok.com/@blueprintproject.app", Icon: SiTiktok, external: true },
+  { label: "Email", href: "mailto:contact@blueprintproject.app", Icon: Mail as unknown as ComponentType<{ className?: string; size?: number | string }>, external: false },
 ];
 
-/**
- * The reference's footer: a deep block with rounded top corners, the mark
- * alone on the left, two columns of oversized links on the right, then a
- * socials row and a legal line.
- */
 export function Footer() {
   return (
-    <footer className="eco-footer">
-      <div className="eco-container">
-        <div className="eco-grid">
-          <div className="col-span-12 flex flex-col gap-8 lg:col-span-6">
-            <Link href="/" aria-label="Blueprint home" className="w-fit">
-              <Logo theme="dark" />
-            </Link>
-            <p className="t-p3 max-w-[30ch] text-paper/60">
-              {publicCount(OPPORTUNITIES.length)} programs across{" "}
-              {Math.min(50, COVERAGE.statesCovered)} states — hand-checked,
-              deadline-tracked, free to browse.
+    <footer className="bg-navy text-white">
+      <div className="mx-auto max-w-[90rem] px-6 pt-16 lg:px-12">
+        <div className="grid gap-10 pb-12 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="flex flex-col gap-4 lg:col-span-2">
+            <Logo theme="dark" />
+            <p className="max-w-xs text-sm leading-relaxed text-white/70">
+              Free opportunities for high school students, researched by hand, tracked by deadline, built for anyone applying.
             </p>
-            <ul className="flex flex-wrap items-center gap-x-6 gap-y-2">
-              {SOCIAL.map((social) => (
-                <li key={social.label}>
-                  <a
-                    href={social.href}
-                    target={social.href.startsWith("http") ? "_blank" : undefined}
-                    rel={social.href.startsWith("http") ? "noreferrer" : undefined}
-                    className="inline-flex items-center gap-2 text-[13px] font-medium tracking-[0.06em] text-paper/60 transition-colors duration-200 hover:text-paper"
-                  >
-                    <social.Icon className="h-3.5 w-3.5" />
-                    {social.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
+            <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-white/50">
+              <Compass className="h-3 w-3 text-accent" />
+              Made for students
+            </p>
           </div>
 
-          <nav className="col-span-12 flex flex-col gap-2 sm:col-span-6 lg:col-span-3" aria-label="Footer">
-            {PRIMARY.map((item) => (
-              <Link key={item.label} href={item.href} className="eco-footer__link">
-                {item.label}
-              </Link>
-            ))}
-          </nav>
+          <div>
+            <p className="mb-4 font-mono text-[10px] uppercase tracking-widest text-white/50">
+              Explore
+            </p>
+            <nav className="grid gap-2.5 text-sm">
+              {EXPLORE.map((l) => (
+                <Link key={l.label} href={l.href} className="text-white/70 transition hover:text-white">
+                  {l.label}
+                </Link>
+              ))}
+            </nav>
+          </div>
 
-          <nav
-            className="col-span-12 flex flex-col gap-2 sm:col-span-6 lg:col-span-3"
-            aria-label="Footer secondary"
-          >
-            {SECONDARY.map((item) => (
-              <Link key={item.label} href={item.href} className="eco-footer__link">
-                {item.label}
-              </Link>
-            ))}
-          </nav>
+          <div>
+            <p className="mb-4 font-mono text-[10px] uppercase tracking-widest text-white/50">
+              Resources
+            </p>
+            <nav className="grid gap-2.5 text-sm">
+              {RESOURCES.map((l) => (
+                <Link key={l.label} href={l.href} className="text-white/70 transition hover:text-white">
+                  {l.label}
+                </Link>
+              ))}
+            </nav>
+          </div>
+
+          <div>
+            <p className="mb-4 font-mono text-[10px] uppercase tracking-widest text-white/50">
+              Connect
+            </p>
+            <div className="grid grid-cols-4 gap-2">
+              {SOCIAL.map((l) => (
+                <a
+                  key={l.label}
+                  href={l.href}
+                  target={l.external ? "_blank" : undefined}
+                  rel={l.external ? "noreferrer" : undefined}
+                  aria-label={l.label}
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/5 text-white/80 transition hover:bg-white/15 hover:text-white"
+                >
+                  <l.Icon size={18} />
+                </a>
+              ))}
+            </div>
+            <p className="mt-3 text-xs text-white/50">@blueprintproject.app</p>
+          </div>
         </div>
 
-        <div className="mt-14 border-t border-white/15 pt-6">
-          <div className="eco-footer__legal">
-            <span>
-              © {new Date().getFullYear()} The Blueprint Project
-            </span>
-            {LEGAL.map((item) => (
-              <Link key={item.label} href={item.href} className="transition-colors">
-                {item.label}
-              </Link>
-            ))}
-            <span className="ml-auto">
-              Built by students · Every deadline checked against the source
-            </span>
+        <div className="flex flex-col items-center justify-between gap-3 border-t border-white/10 py-6 sm:flex-row">
+          <p className="text-xs text-white/50">
+            © {new Date().getFullYear()} The Blueprint Project
+          </p>
+          <div className="flex items-center gap-6 text-xs text-white/50">
+            <Link href="/terms" className="transition hover:text-white">Terms</Link>
+            <Link href="/privacy" className="transition hover:text-white">Privacy</Link>
+            <Link href="/cookies" className="transition hover:text-white">Cookies</Link>
           </div>
         </div>
       </div>

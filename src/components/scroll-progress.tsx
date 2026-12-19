@@ -26,11 +26,16 @@ export function ScrollProgress() {
   }, []);
 
   return (
-    <div className="fixed inset-x-0 top-0 z-[60] h-[2px]">
+    <div className="fixed inset-x-0 top-0 z-50 h-[3px]">
       <motion.div
         style={{ scaleX: scrollYProgress }}
         aria-hidden
-        className="h-full origin-left bg-brand"
+        className="h-full origin-left bg-gradient-to-r from-primary to-accent"
+      />
+      <motion.div
+        style={{ left: scrollYProgress }}
+        aria-hidden
+        className="absolute -top-px h-[5px] w-[5px] -translate-x-1/2 rotate-45 bg-accent shadow-[0_0_8px_0_color-mix(in_srgb,var(--accent)_70%,transparent)]"
       />
     </div>
   );

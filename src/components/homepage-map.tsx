@@ -1,151 +1,66 @@
+"use client";
+
+import dynamic from "next/dynamic";
 import Link from "next/link";
-import { ArrowUpRight, Globe2 } from "lucide-react";
-import { COVERAGE } from "@/lib/coverage";
-import { US_MAP } from "@/data/us-states";
-import { CoverageMap, coverageScale } from "@/components/coverage-map";
-import { publicCount } from "@/lib/format";
+import { ArrowRight, MapPin } from "lucide-react";
+import { OPPORTUNITIES } from "@/data/opportunities";
+import { isOnlineLocation } from "@/lib/geocoded-locations";
 
-const { stateCounts, onlinePrograms, geocodedPrograms, cityCount, statesCovered, hubs, maxState } =
-  COVERAGE;
+const USMap = dynamic(() => import("@/components/us-map").then((m) => m.USMap), {
+  ssr: false,
+  loading: () => <div className="h-[28rem] animate-pulse rounded-2xl bg-muted" />,
+});
 
-const STATS = [
-  { value: String(Math.min(50, statesCovered)), label: "States covered" },
-  { value: geocodedPrograms.toLocaleString("en-US"), label: "In-person listings" },
-  { value: cityCount.toLocaleString("en-US"), label: "Cities + towns" },
-  { value: onlinePrograms.toLocaleString("en-US"), label: "Online & national" },
-];
-
-const NAME_BY_ID = new Map(
-  US_MAP.locations.map((state) => [state.id.toUpperCase(), state.name]),
-);
+const DISPLAY_COUNT = `${Math.floor(OPPORTUNITIES.length / 100) * 100}+`;
 
 export function HomepageMap({ className }: { className?: string }) {
-  const topHubs = hubs.slice(0, 7);
-  const legend = coverageScale(maxState);
-
-  const topStates = Object.entries(stateCounts)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 6)
-    .map(([id, count]) => ({ id, count, name: NAME_BY_ID.get(id) ?? id }));
-
-  const [busiestId, busiestCount] = Object.entries(stateCounts).sort(
-    (a, b) => b[1] - a[1],
-  )[0] ?? ["CA", 0];
+  // Only show programs that have a real geographic location
+  const geoPrograms = OPPORTUNITIES.filter((o) => !isOnlineLocation(o.location));
 
   return (
-    <section
-      id="coverage"
-      className={`relative border-t border-line pt-10 sm:pt-12 ${className ?? ""}`}
-    >
-      <div className="flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
-        <div className="max-w-xl">
-          <p className="lp-eyebrow">Coverage</p>
-          <h2 className="lp-section-title mt-3">Programs across the US</h2>
-          <p className="mt-4 max-w-md text-[13.5px] leading-relaxed text-ink/50">
-            A lab a bus ride away, or one you join from your bedroom. One hue,
-            four weights: darker means more listings in that state.
-          </p>
-        </div>
-
-        <dl className="grid grid-cols-2 gap-x-8 gap-y-5 sm:grid-cols-4 lg:gap-x-10">
-          {STATS.map((stat) => (
-            <div key={stat.label} className="flex flex-col-reverse">
-              <dt className="lp-eyebrow mt-2">{stat.label}</dt>
-              <dd className="text-[1.9rem] font-semibold leading-none tabular-nums tracking-[-0.03em] text-ink">
-                {stat.value}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-
-      <div className="lp-card mt-7 overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3 sm:px-6">
-          <p className="lp-eyebrow">State by state</p>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-            {legend.map((step) => (
-              <span
-                key={step.label}
-                className="inline-flex items-center gap-1.5 font-mono text-[10px] tabular-nums tracking-[0.06em] text-ink/45"
-              >
-                <span
-                  className="h-2.5 w-2.5 rounded-[2px] ring-1 ring-inset ring-ink/10"
-                  style={{ backgroundColor: step.fill }}
-                />
-                {step.label}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        <div className="grid lg:grid-cols-[minmax(0,1fr)_16.5rem]">
-          <div className="h-[18rem] px-4 py-5 sm:h-[24rem] sm:px-6 lg:h-[27rem]">
-            <CoverageMap
-              counts={stateCounts}
-              max={maxState}
-              busiest={{ id: busiestId, count: busiestCount }}
-            />
-          </div>
-
-          <div className="border-t border-line px-5 py-5 lg:border-l lg:border-t-0">
-            <p className="lp-eyebrow">Most listings</p>
-            <ul className="mt-3 space-y-2.5">
-              {topStates.map((state) => (
-                <li key={state.id}>
-                  <div className="flex items-baseline justify-between gap-2">
-                    <span className="truncate text-[12.5px] font-medium text-ink/80">
-                      {state.name}
-                    </span>
-                    <span className="shrink-0 font-mono text-[11px] font-semibold tabular-nums text-brand">
-                      {state.count.toLocaleString("en-US")}
-                    </span>
-                  </div>
-                  <span className="mt-1.5 block h-1 overflow-hidden rounded-[2px] bg-ink/10">
-                    <span
-                      className="block h-full rounded-[2px] bg-brand"
-                      style={{
-                        width: `${Math.round(
-                          (state.count / (topStates[0]?.count || 1)) * 100,
-                        )}%`,
-                      }}
-                    />
-                  </span>
-                </li>
+    <section className={className}>
+      <div className="mx-auto max-w-[90rem] px-6 lg:px-12">
+        <div className="grid gap-8 lg:grid-cols-[1fr_2fr]">
+          <div className="lg:py-12">
+            <p className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/5 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
+              <MapPin className="h-3.5 w-3.5" />
+              COVERAGE
+            </p>
+            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
+              Programs across the US
+            </h2>
+            <p className="mt-4 text-base text-foreground/80">
+              From big-city labs to nationwide virtual programs, every listing is checked by hand, and the hubs below are where the most opportunities live.
+            </p>
+            <div className="mt-6 grid grid-cols-2 gap-3">
+              {[
+                { value: DISPLAY_COUNT, label: "Hand-checked listings" },
+                { value: "18", label: "Fields covered" },
+                { value: "100+", label: "Cities + remote" },
+                { value: "100%", label: "No pay-to-apply" },
+              ].map((s) => (
+                <div
+                  key={s.label}
+                  className="rounded-2xl border border-border bg-card p-3 shadow-sm"
+                >
+                  <p className="text-xl font-bold tabular-nums text-foreground">{s.value}</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">{s.label}</p>
+                </div>
               ))}
-            </ul>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line px-5 py-3 sm:px-6">
-          <span className="lp-eyebrow">In-person hubs</span>
-          <Link
-            href="/opportunities"
-            className="group ml-auto inline-flex items-center gap-1.5 text-[12px] font-medium text-ink/60 transition-colors duration-200 ease-out hover:text-brand"
-          >
-            Open the full index
-            <ArrowUpRight
-              className="h-3.5 w-3.5 transition-transform duration-200 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-              strokeWidth={1.75}
-            />
-          </Link>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-1.5 border-t border-line bg-paper px-5 py-3 sm:px-6">
-          {topHubs.map((hub) => (
-            <span
-              key={hub.label}
-              className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-2.5 py-1 text-[11px] text-ink/65"
+            </div>
+            <Link
+              href="/opportunities"
+              className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition hover:bg-primary/95"
             >
-              {hub.label}
-              <span className="font-mono text-[10px] font-semibold tabular-nums text-brand">
-                {hub.count}
-              </span>
-            </span>
-          ))}
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-2.5 py-1 text-[11px] text-ink/65">
-            <Globe2 className="h-3 w-3 text-brand" strokeWidth={1.5} />
-            {publicCount(onlinePrograms)} you can do from anywhere
-          </span>
+              Browse all {geoPrograms.length} locations <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+          <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+            <USMap
+              programs={OPPORTUNITIES}
+              className="aspect-[5/4] w-full"
+            />
+          </div>
         </div>
       </div>
     </section>

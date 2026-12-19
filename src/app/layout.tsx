@@ -1,33 +1,19 @@
 import type { Metadata } from "next";
-import { Geist_Mono, Instrument_Serif, Inter } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import "./eco-layout.css";
-import "./landing.css";
 import { OPPORTUNITIES } from "@/data/opportunities";
 import { FindYourPath } from "@/components/find-your-path";
-import { PageAtmosphere } from "@/components/page-atmosphere";
 
 const DISPLAY_COUNT = `${Math.floor(OPPORTUNITIES.length / 100) * 100}+`;
 
-/* Three voices, each with one job: Instrument Serif for display, Inter for
-   body and UI, Geist Mono for metadata, counts and keyboard hints. */
-const inter = Inter({
-  variable: "--font-inter",
+const geistSans = Geist({
+  variable: "--font-geist-sans",
   subsets: ["latin"],
-  display: "swap",
-});
-
-const instrumentSerif = Instrument_Serif({
-  variable: "--font-instrument-serif",
-  subsets: ["latin"],
-  weight: "400",
-  display: "swap",
 });
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
-  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -55,13 +41,17 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/",
   },
+  icons: {
+    icon: "/logo-full.png",
+    apple: "/logo-full.png",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${instrumentSerif.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <head>
         {/* Fast path for the image and favicon services used across the site. */}
@@ -71,8 +61,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <link rel="dns-prefetch" href="https://www.google.com" />
       </head>
       <body className="min-h-full flex flex-col">
-        <PageAtmosphere />
-        <div className="relative z-10 flex flex-1 flex-col">{children}</div>
+        {children}
         <FindYourPath />
       </body>
     </html>

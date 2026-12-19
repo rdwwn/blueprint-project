@@ -12,7 +12,6 @@ import {
 } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { tidy } from "@/lib/text";
 import dynamic from "next/dynamic";
 import { AnimatePresence, motion } from "motion/react";
 import {
@@ -2438,7 +2437,7 @@ const ResultRow = memo(function ResultRow({
           </p>
         )}
         <p className="line-clamp-2 text-sm text-muted-foreground">
-          {tidy(o.description) || o.eligibility}
+          {o.description || o.eligibility}
         </p>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1">

@@ -9,7 +9,6 @@ import { useReviews } from "@/lib/use-reviews";
 import { cn } from "@/lib/utils";
 import { ScrollProgress } from "@/components/scroll-progress";
 import { AnimatedNav } from "@/components/animated-nav";
-import { SheetHeader } from "@/components/sheet-header";
 import { Footer } from "@/components/footer";
 
 const CATEGORIES = ["All", "Internship", "Competition", "Scholarship", "Research", "Summer Program"];
@@ -32,12 +31,22 @@ export default function ReviewsPage() {
     <>
       <ScrollProgress />
       <AnimatedNav />
-      <main className="flex-1">
-        <SheetHeader
-          sheet="SHEET 04 · REVIEWS"
-          title="Reviews from real students"
-          deck="Honest reviews from students who actually did the program. Filter by category and share your own experience."
-        />
+      <main className="flex-1 pt-24">
+        <section className="relative overflow-hidden border-b border-border bg-card/40">
+          <div aria-hidden className="blueprint-grid absolute inset-0 opacity-[0.08]" />
+          <div className="relative mx-auto max-w-[90rem] px-6 py-16 lg:px-12">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Star className="h-4 w-4 text-accent" />
+              <span>Student Reviews</span>
+            </div>
+            <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">
+              Reviews from real students
+            </h1>
+            <p className="mt-3 max-w-2xl text-lg text-muted-foreground">
+              Honest reviews from students who actually did the program. Filter by category and share your own experience.
+            </p>
+          </div>
+        </section>
 
         <section className="mx-auto max-w-[90rem] px-6 py-10 lg:px-12">
           <div className="mb-6 flex flex-wrap items-center gap-3">

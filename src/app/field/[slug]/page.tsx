@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, MapPin, CalendarClock, BadgeCheck } from "lucide-react";
 import { OPPORTUNITIES } from "@/data/opportunities";
 import { slugify } from "@/lib/slug";
-import { tidy } from "@/lib/text";
 import { AnimatedNav } from "@/components/animated-nav";
 import { Footer } from "@/components/footer";
 import { SaveCardButton } from "@/components/save-button";
@@ -117,7 +116,7 @@ export default async function FieldPage({ params }: Props) {
                     {o.category}
                   </span>
                 )}
-                <p className="line-clamp-2 text-sm text-muted-foreground">{tidy(o.description) || o.eligibility}</p>
+                <p className="line-clamp-2 text-sm text-muted-foreground">{o.description || o.eligibility}</p>
                 <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border pt-3 text-xs text-muted-foreground">
                   <span className="inline-flex items-center gap-1">
                     <MapPin className="h-3 w-3" />
